@@ -1,0 +1,6 @@
+{
+  "name": "Zemen Bingo",
+  "description": "Offline-first Tigrinya Bingo card tracker with auto-sorting winning patterns, undo/redo, QR card sharing, and dark mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
