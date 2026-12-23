@@ -49,7 +49,7 @@ class BingoViewModel(
         selectedRules = BingoRepository.parseStringCsv(saved.selectedRulesCsv)
           .mapNotNull { PatternRule.fromCode(it) }
           .toSet()
-        numberOffset = saved.numberOffset
+        numberOffset = 0
         isDarkMode = saved.isDarkMode
         undoStack = BingoRepository.decodeSnapshots(saved.undoStackJson).toMutableList()
         redoStack = BingoRepository.decodeSnapshots(saved.redoStackJson).toMutableList()

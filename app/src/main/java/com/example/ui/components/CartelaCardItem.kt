@@ -2,6 +2,7 @@ package com.example.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -57,11 +60,12 @@ import com.example.ui.theme.WinGoldGlow
 import com.example.ui.theme.WinGoldText
 import com.example.ui.theme.ZemenGreen
 import com.example.ui.theme.ZemenGreenDark
+import com.example.ui.theme.ZemenGreenLight
 
 /**
- * Single Bingo Cartela card designed for crisp 2-column mobile readability.
- * When any checked pattern rule is completed, the card glows with a bright contrasting border,
- * displays pattern badge(s) in the header, and highlights the exact winning cells unmistakably.
+ * Bold, high-contrast, eye-catching Bingo Cartela card designed for fast hall scanning.
+ * Winning cards pop with a radiant 3dp glowing border, prominent pattern badge(s),
+ * and glossy contrasting winning cells that stand out unmistakably.
  */
 @Composable
 fun CartelaCardItem(
@@ -75,15 +79,20 @@ fun CartelaCardItem(
 ) {
   val card = evaluated.card
   val isWinning = evaluated.isWinning
+  val hasLines = evaluated.lineCount > 0
 
-  // Choose maximum-contrast winning highlight color (switch to Cyan if user marks in Orange)
+  // Maximum-contrast winning highlight color (switch to Cyan if user marks in Orange)
   val winFill = if (markColor == MarkColorOption.ORANGE) WinCyan else WinGold
   val winGlow = if (markColor == MarkColorOption.ORANGE) WinCyanGlow else WinGoldGlow
   val winText = if (markColor == MarkColorOption.ORANGE) WinCyanText else WinGoldText
 
-  val cardShape = RoundedCornerShape(12.dp)
+  val cardShape = RoundedCornerShape(14.dp)
   val borderColor by animateColorAsState(
-    targetValue = if (isWinning) winFill else MaterialTheme.colorScheme.outlineVariant,
+    targetValue = when {
+      isWinning -> winFill
+      hasLines -> ZemenGreenLight
+      else -> ZemenGreen.copy(alpha = 0.35f)
+    },
     animationSpec = tween(220),
     label = "card_border_color",
   )
@@ -94,17 +103,22 @@ fun CartelaCardItem(
       .then(
         if (isWinning) {
           Modifier.shadow(
-            elevation = 10.dp,
+            elevation = 12.dp,
             shape = cardShape,
             ambientColor = winFill,
             spotColor = winFill,
           )
         } else {
-          Modifier
+          Modifier.shadow(
+            elevation = 4.dp,
+            shape = cardShape,
+            ambientColor = Color.Black.copy(alpha = 0.16f),
+            spotColor = ZemenGreenDark.copy(alpha = 0.22f),
+          )
         }
       )
       .border(
-        width = if (isWinning) 2.5.dp else 1.dp,
+        width = if (isWinning) 3.dp else 1.4.dp,
         color = borderColor,
         shape = cardShape,
       )
@@ -116,39 +130,55 @@ fun CartelaCardItem(
     elevation = CardDefaults.cardElevation(defaultElevation = if (isWinning) 6.dp else 2.dp),
   ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-      // Green Card Header Bar
+      // Rich Gradient Emerald Card Header Bar
       val headerBrush = if (isWinning) {
-        Brush.horizontalGradient(listOf(ZemenGreenDark, ZemenGreen, lerp(ZemenGreen, winFill, 0.25f)))
+        Brush.horizontalGradient(
+          listOf(lerp(ZemenGreenDark, Color.Black, 0.12f), ZemenGreen, lerp(ZemenGreen, winFill, 0.35f))
+        )
       } else {
-        Brush.horizontalGradient(listOf(ZemenGreen, ZemenGreen))
+        Brush.horizontalGradient(
+          listOf(ZemenGreenDark, ZemenGreen, lerp(ZemenGreen, ZemenGreenLight, 0.22f))
+        )
       }
+
       Row(
         modifier = Modifier
           .fillMaxWidth()
           .background(headerBrush)
-          .padding(start = 7.dp, end = 0.dp),
+          .padding(start = 8.dp, end = 0.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
           text = "No: ${card.id}",
           color = Color.White,
-          fontSize = 11.sp,
-          fontWeight = FontWeight.ExtraBold,
+          fontSize = 13.sp,
+          fontWeight = FontWeight.Black,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
           modifier = Modifier.weight(1f),
         )
         Box(
           modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (isWinning) winFill else Color.White.copy(alpha = 0.2f))
-            .padding(horizontal = 5.dp, vertical = 2.dp),
+            .clip(RoundedCornerShape(7.dp))
+            .background(
+              when {
+                isWinning -> winFill
+                hasLines -> winFill.copy(alpha = 0.88f)
+                else -> Color.White.copy(alpha = 0.24f)
+              }
+            )
+            .border(
+              width = 1.dp,
+              color = if (isWinning || hasLines) Color.White.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.3f),
+              shape = RoundedCornerShape(7.dp),
+            )
+            .padding(horizontal = 6.dp, vertical = 2.5.dp),
         ) {
           Text(
             text = "L: ${evaluated.lineCount}",
-            color = if (isWinning) winText else Color.White,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.ExtraBold,
+            color = if (isWinning || hasLines) winText else Color.White,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Black,
             maxLines = 1,
           )
         }
@@ -158,9 +188,10 @@ fun CartelaCardItem(
         ) {
           Box(
             modifier = Modifier
-              .size(24.dp)
+              .size(26.dp)
+              .shadow(2.dp, CircleShape)
               .clip(CircleShape)
-              .background(Color.White.copy(alpha = 0.92f)),
+              .background(Color.White),
             contentAlignment = Alignment.Center,
           ) {
             Icon(
@@ -173,28 +204,33 @@ fun CartelaCardItem(
         }
       }
 
-      // Winning Pattern Badges strip (only shown when a card wins)
+      // Winning Pattern Badges strip (unmistakable banner on winners)
       if (isWinning && evaluated.winningBadges.isNotEmpty()) {
         Row(
           modifier = Modifier
             .fillMaxWidth()
-            .background(winFill.copy(alpha = 0.22f))
-            .padding(horizontal = 6.dp, vertical = 2.5.dp),
+            .background(
+              Brush.horizontalGradient(
+                listOf(winFill.copy(alpha = 0.32f), winFill.copy(alpha = 0.16f))
+              )
+            )
+            .padding(horizontal = 6.dp, vertical = 3.dp),
           horizontalArrangement = Arrangement.spacedBy(4.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
           evaluated.winningBadges.take(3).forEach { badge ->
             Box(
               modifier = Modifier
-                .clip(RoundedCornerShape(4.dp))
+                .clip(RoundedCornerShape(5.dp))
                 .background(winFill)
-                .padding(horizontal = 5.dp, vertical = 1.dp),
+                .border(0.75.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(5.dp))
+                .padding(horizontal = 6.dp, vertical = 1.5.dp),
             ) {
               Text(
                 text = badge,
                 color = winText,
-                fontSize = 9.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontSize = 9.5.sp,
+                fontWeight = FontWeight.Black,
                 lineHeight = 11.sp,
               )
             }
@@ -203,48 +239,65 @@ fun CartelaCardItem(
             Text(
               text = "+${evaluated.winningBadges.size - 3}",
               color = MaterialTheme.colorScheme.onSurface,
-              fontSize = 9.sp,
-              fontWeight = FontWeight.Bold,
+              fontSize = 9.5.sp,
+              fontWeight = FontWeight.ExtraBold,
             )
           }
         }
       }
 
-      // B I N G O Sub-header Row matching exact column colors
+      // Glossy B I N G O Sub-header Row matching exact column colors
       Row(modifier = Modifier.fillMaxWidth()) {
-        BingoColumn.entries.forEach { column ->
+        BingoColumn.entries.forEachIndexed { idx, column ->
           Box(
             modifier = Modifier
               .weight(1f)
-              .background(column.color)
-              .padding(vertical = 3.5.dp),
+              .background(
+                Brush.verticalGradient(
+                  listOf(
+                    lerp(column.color, Color.White, 0.2f),
+                    column.color,
+                    lerp(column.color, Color.Black, 0.16f),
+                  )
+                )
+              )
+              .padding(vertical = 4.5.dp),
             contentAlignment = Alignment.Center,
           ) {
             Text(
               text = column.letter.toString(),
               color = Color.White,
-              fontSize = 12.sp,
-              fontWeight = FontWeight.ExtraBold,
+              fontSize = 13.5.sp,
+              fontWeight = FontWeight.Black,
               textAlign = TextAlign.Center,
+            )
+          }
+          if (idx < 4) {
+            Box(
+              modifier = Modifier
+                .width(0.8.dp)
+                .height(24.dp)
+                .background(Color.White.copy(alpha = 0.3f)),
             )
           }
         }
       }
 
-      // 5x5 Number Grid
+      // Bold, High-Contrast 5x5 Number Grid
       Column(
         modifier = Modifier
           .fillMaxWidth()
-          .padding(3.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+          .padding(3.5.dp),
+        verticalArrangement = Arrangement.spacedBy(2.5.dp),
       ) {
         for (row in 0..4) {
           Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.5.dp),
           ) {
             for (col in 0..4) {
               val cellCoord = GridCell(row, col)
+              val colColor = BingoColumn.entries[col].color
               val isFree = (row == 2 && col == 2) || card.grid[row][col] == 0
               val displayNum = card.displayedNumber(row, col, numberOffset)
               val isMarked = isFree || displayNum in calledBalls
@@ -252,6 +305,7 @@ fun CartelaCardItem(
 
               CartelaCell(
                 text = if (isFree) "F" else displayNum.toString(),
+                columnColor = colColor,
                 isFree = isFree,
                 isMarked = isMarked,
                 isWinningCell = isWinningCell,
@@ -278,6 +332,7 @@ fun CartelaCardItem(
 @Composable
 private fun CartelaCell(
   text: String,
+  columnColor: Color,
   isFree: Boolean,
   isMarked: Boolean,
   isWinningCell: Boolean,
@@ -288,17 +343,23 @@ private fun CartelaCell(
   onClick: (() -> Unit)?,
   modifier: Modifier = Modifier,
 ) {
-  val baseCellBg = if (isWinningCell) {
-    winFill.copy(alpha = 0.24f)
-  } else {
-    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+  val tileShape = RoundedCornerShape(7.dp)
+  val baseCellBg = when {
+    isWinningCell -> winFill.copy(alpha = 0.28f)
+    isFree -> ZemenGreen.copy(alpha = 0.14f)
+    else -> columnColor.copy(alpha = 0.06f)
+  }
+  val tileBorder = when {
+    isWinningCell -> winFill.copy(alpha = 0.85f)
+    else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
   }
 
   Box(
     modifier = modifier
       .aspectRatio(1f)
-      .clip(RoundedCornerShape(6.dp))
+      .clip(tileShape)
       .background(baseCellBg)
+      .border(width = if (isWinningCell) 1.2.dp else 0.75.dp, color = tileBorder, shape = tileShape)
       .then(
         if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
       ),
@@ -306,51 +367,39 @@ private fun CartelaCell(
   ) {
     when {
       isWinningCell -> {
-        // Unmistakable bright contrasting winning cell circle with glowing rim
-        Box(
+        GlossyDisc(
+          baseColor = winFill,
+          highlightColor = winGlow,
+          rimColor = Color.White,
+          rimWidth = 2.dp,
           modifier = Modifier
             .fillMaxSize()
-            .padding(1.dp)
-            .clip(CircleShape)
-            .background(
-              Brush.radialGradient(
-                colors = listOf(winGlow, winFill, lerp(winFill, Color.Black, 0.12f)),
-              )
-            )
-            .border(1.5.dp, Color.White.copy(alpha = 0.9f), CircleShape),
-          contentAlignment = Alignment.Center,
+            .padding(1.dp),
         ) {
           Text(
             text = text,
             color = winText,
-            fontSize = if (isFree) 12.sp else 11.5.sp,
+            fontSize = if (isFree) 13.5.sp else 13.sp,
             fontWeight = FontWeight.Black,
             maxLines = 1,
           )
         }
       }
       isMarked -> {
-        Box(
+        GlossyDisc(
+          baseColor = markColor,
+          highlightColor = lerp(markColor, Color.White, 0.38f),
+          rimColor = if (isFree) WinGoldGlow.copy(alpha = 0.9f) else Color.White.copy(alpha = 0.55f),
+          rimWidth = if (isFree) 1.8.dp else 1.1.dp,
           modifier = Modifier
             .fillMaxSize()
-            .padding(1.5.dp)
-            .clip(CircleShape)
-            .background(
-              Brush.radialGradient(
-                colors = listOf(
-                  lerp(markColor, Color.White, 0.22f),
-                  markColor,
-                  lerp(markColor, Color.Black, 0.18f),
-                ),
-              )
-            ),
-          contentAlignment = Alignment.Center,
+            .padding(1.5.dp),
         ) {
           Text(
             text = text,
             color = Color.White,
-            fontSize = if (isFree) 12.sp else 11.5.sp,
-            fontWeight = FontWeight.ExtraBold,
+            fontSize = if (isFree) 13.5.sp else 13.sp,
+            fontWeight = FontWeight.Black,
             maxLines = 1,
           )
         }
@@ -359,11 +408,54 @@ private fun CartelaCell(
         Text(
           text = text,
           color = MaterialTheme.colorScheme.onSurface,
-          fontSize = 12.sp,
-          fontWeight = FontWeight.SemiBold,
+          fontSize = 14.sp,
+          fontWeight = FontWeight.ExtraBold,
           maxLines = 1,
         )
       }
     }
+  }
+}
+
+@Composable
+private fun GlossyDisc(
+  baseColor: Color,
+  highlightColor: Color,
+  rimColor: Color,
+  rimWidth: androidx.compose.ui.unit.Dp,
+  modifier: Modifier = Modifier,
+  content: @Composable () -> Unit,
+) {
+  val shadeColor = lerp(baseColor, Color.Black, 0.24f)
+  Box(
+    modifier = modifier
+      .shadow(elevation = 3.dp, shape = CircleShape)
+      .clip(CircleShape),
+    contentAlignment = Alignment.Center,
+  ) {
+    Canvas(modifier = Modifier.matchParentSize()) {
+      val radius = size.minDimension / 2f
+      drawCircle(
+        brush = Brush.radialGradient(
+          colors = listOf(highlightColor, baseColor, shadeColor),
+          center = Offset(size.width * 0.34f, size.height * 0.28f),
+          radius = radius * 1.25f,
+        ),
+        radius = radius,
+      )
+      // Specular gloss pill
+      drawOval(
+        color = Color.White.copy(alpha = 0.42f),
+        topLeft = Offset(size.width * 0.22f, size.height * 0.1f),
+        size = Size(size.width * 0.34f, size.height * 0.17f),
+      )
+      // Crisp inner rim
+      drawCircle(
+        color = rimColor,
+        radius = radius - (rimWidth.toPx() / 2f),
+        style = androidx.compose.ui.graphics.drawscope.Stroke(width = rimWidth.toPx()),
+      )
+    }
+    content()
   }
 }

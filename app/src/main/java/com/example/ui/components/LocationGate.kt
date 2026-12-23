@@ -9,6 +9,7 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
@@ -441,7 +442,7 @@ private fun LocationLockedScreen(
               .fillMaxWidth()
               .clip(RoundedCornerShape(12.dp))
               .clickable {
-                val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:0985005583"))
+                val dialIntent = Intent(Intent.ACTION_DIAL, "tel:0985005583".toUri())
                 runCatching { context.startActivity(dialIntent) }
               },
           ) {

@@ -29,11 +29,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -45,7 +44,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -75,16 +73,15 @@ import com.example.ui.theme.ZemenGreen
 import com.example.ui.theme.ZemenGreenDark
 
 /**
- * Game Menu Drawer ("ሜኑ ጸወታ") containing Share QR Card, Actions, Mark Color Picker,
- * collapsible Tigrinya Pattern Sorting Rules, and Numbers Offset controls.
+ * Game Menu Drawer ("ሜኑ ጸወታ") containing Developer Contact, Share QR Card, Actions,
+ * Mark Color Picker, and collapsible Tigrinya Pattern Sorting Rules.
  *
- * Intentionally omits JSON Import UI per user specification.
+ * Intentionally omits JSON Import UI and Numbers Offset controls per user specification.
  */
 @Composable
 fun GameMenuDrawerContent(
   selectedMarkColor: MarkColorOption,
   selectedRules: Set<PatternRule>,
-  numberOffset: Int,
   onClose: () -> Unit,
   onOpenQr: () -> Unit,
   onClearMarks: () -> Unit,
@@ -92,8 +89,6 @@ fun GameMenuDrawerContent(
   onSelectMarkColor: (MarkColorOption) -> Unit,
   onToggleRule: (PatternRule) -> Unit,
   onClearRules: () -> Unit,
-  onAdjustOffset: (Int) -> Unit,
-  onResetOffset: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val expandedGroups = remember {
@@ -153,7 +148,68 @@ fun GameMenuDrawerContent(
           .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
-        // 1. Share QR Card Button
+        // 1. Developer Contact Card at the TOP (ኣለም ሓዱሽ / 0985 00 5583)
+        val context = LocalContext.current
+        Surface(
+          shape = RoundedCornerShape(14.dp),
+          color = ZemenGreen.copy(alpha = 0.1f),
+          modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, ZemenGreen.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .clickable {
+              val dialIntent = Intent(Intent.ACTION_DIAL, "tel:0985005583".toUri())
+              try {
+                context.startActivity(dialIntent)
+              } catch (_: Exception) {
+                // No dialer available
+              }
+            }
+            .testTag("menu_developer_contact"),
+        ) {
+          Row(
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(horizontal = 14.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Box(
+              modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(ZemenGreen),
+              contentAlignment = Alignment.Center,
+            ) {
+              Icon(
+                painter = painterResource(R.drawable.ic_phone),
+                contentDescription = stringResource(R.string.cd_call_developer),
+                tint = Color.White,
+                modifier = Modifier.size(20.dp),
+              )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+              Text(
+                text = stringResource(R.string.developer_name),
+                style = MaterialTheme.typography.titleSmall.copy(
+                  fontWeight = FontWeight.ExtraBold,
+                  fontSize = 15.sp,
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              Text(
+                text = stringResource(R.string.developer_phone),
+                style = MaterialTheme.typography.bodyMedium.copy(
+                  fontWeight = FontWeight.Bold,
+                  fontSize = 14.sp,
+                ),
+                color = ZemenGreen,
+              )
+            }
+          }
+        }
+
+        // 2. Share QR Card Button (at top below contact card)
         Button(
           onClick = {
             onClose()
@@ -182,7 +238,7 @@ fun GameMenuDrawerContent(
           )
         }
 
-        // 2. ተግባራት (Actions)
+        // 3. ተግባራት (Actions)
         MenuSection(title = stringResource(R.string.menu_actions)) {
           Row(
             modifier = Modifier.fillMaxWidth(),
@@ -247,21 +303,22 @@ fun GameMenuDrawerContent(
           }
         }
 
-        // 3. ሕብሪ ምልክት (Mark Color Picker - 6 swatches)
+        // 4. ሕብሪ ምልክት (Mark Color Picker - 6 swatches fitted evenly without clipping)
         MenuSection(title = stringResource(R.string.menu_mark_color)) {
           Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
           ) {
             MarkColorOption.entries.forEach { option ->
               val isActive = option == selectedMarkColor
               Box(
                 modifier = Modifier
-                  .minimumInteractiveComponentSize()
+                  .weight(1f)
+                  .height(48.dp)
                   .clickable(
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(bounded = false, radius = 24.dp),
+                    indication = ripple(bounded = false, radius = 22.dp),
                     role = Role.RadioButton,
                     onClick = { onSelectMarkColor(option) },
                   )
@@ -273,7 +330,7 @@ fun GameMenuDrawerContent(
               ) {
                 Box(
                   modifier = Modifier
-                    .size(38.dp)
+                    .size(34.dp)
                     .clip(CircleShape)
                     .background(option.color)
                     .border(
@@ -288,7 +345,7 @@ fun GameMenuDrawerContent(
                       imageVector = Icons.Rounded.Check,
                       contentDescription = null,
                       tint = Color.White,
-                      modifier = Modifier.size(20.dp),
+                      modifier = Modifier.size(18.dp),
                     )
                   }
                 }
@@ -297,7 +354,7 @@ fun GameMenuDrawerContent(
           }
         }
 
-        // 4. ካርድታት ሰርዕ (Collapsible Pattern Rules Accordion)
+        // 5. ካርድታት ሰርዕ (Collapsible Pattern Rules Accordion)
         MenuSection(
           title = stringResource(R.string.menu_sort_rules),
           trailingBadge = if (selectedRules.isNotEmpty()) "${selectedRules.size}" else null,
@@ -448,132 +505,6 @@ fun GameMenuDrawerContent(
                 text = stringResource(R.string.action_clear_rules),
                 fontWeight = FontWeight.Bold,
                 fontSize = 13.sp,
-              )
-            }
-          }
-        }
-
-        // 5. ቁጽጽር ፊደል / Numbers Offset
-        MenuSection(title = stringResource(R.string.menu_numbers_offset)) {
-          val offsetDisplay = if (numberOffset >= 0) "+$numberOffset" else "$numberOffset"
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-          ) {
-            OutlinedButton(
-              onClick = { onAdjustOffset(-1) },
-              shape = RoundedCornerShape(10.dp),
-              contentPadding = PaddingValues(0.dp),
-              modifier = Modifier
-                .width(48.dp)
-                .height(48.dp)
-                .testTag("offset_minus_button"),
-            ) {
-              Text("-1", fontWeight = FontWeight.ExtraBold)
-            }
-            Box(
-              modifier = Modifier
-                .weight(1f)
-                .height(48.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-              contentAlignment = Alignment.Center,
-            ) {
-              Text(
-                text = "Numbers: $offsetDisplay",
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
-                color = MaterialTheme.colorScheme.onSurface,
-              )
-            }
-            OutlinedButton(
-              onClick = { onAdjustOffset(1) },
-              shape = RoundedCornerShape(10.dp),
-              contentPadding = PaddingValues(0.dp),
-              modifier = Modifier
-                .width(48.dp)
-                .height(48.dp)
-                .testTag("offset_plus_button"),
-            ) {
-              Text("+1", fontWeight = FontWeight.ExtraBold)
-            }
-            OutlinedButton(
-              onClick = onResetOffset,
-              enabled = numberOffset != 0,
-              shape = RoundedCornerShape(10.dp),
-              contentPadding = PaddingValues(horizontal = 8.dp),
-              modifier = Modifier
-                .height(48.dp)
-                .testTag("offset_reset_button"),
-            ) {
-              Icon(
-                imageVector = Icons.Rounded.Refresh,
-                contentDescription = stringResource(R.string.btn_reset),
-                modifier = Modifier.size(16.dp),
-              )
-              Spacer(modifier = Modifier.width(3.dp))
-              Text(stringResource(R.string.btn_reset), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            }
-          }
-        }
-        Spacer(modifier = Modifier.height(2.dp))
-
-        // 6. Developer Contact Card (ኣለም ሓዱሽ / 0985 00 5583)
-        val context = LocalContext.current
-        Surface(
-          shape = RoundedCornerShape(14.dp),
-          color = ZemenGreen.copy(alpha = 0.1f),
-          modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, ZemenGreen.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
-            .clip(RoundedCornerShape(14.dp))
-            .clickable {
-              val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:0985005583"))
-              try {
-                context.startActivity(dialIntent)
-              } catch (_: Exception) {
-                // No dialer available
-              }
-            }
-            .testTag("menu_developer_contact"),
-        ) {
-          Row(
-            modifier = Modifier
-              .fillMaxWidth()
-              .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Box(
-              modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(ZemenGreen),
-              contentAlignment = Alignment.Center,
-            ) {
-              Icon(
-                painter = painterResource(R.drawable.ic_phone),
-                contentDescription = stringResource(R.string.cd_call_developer),
-                tint = Color.White,
-                modifier = Modifier.size(20.dp),
-              )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-              Text(
-                text = stringResource(R.string.developer_name),
-                style = MaterialTheme.typography.titleSmall.copy(
-                  fontWeight = FontWeight.ExtraBold,
-                  fontSize = 15.sp,
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
-              )
-              Text(
-                text = stringResource(R.string.developer_phone),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                  fontWeight = FontWeight.Bold,
-                  fontSize = 14.sp,
-                ),
-                color = ZemenGreen,
               )
             }
           }

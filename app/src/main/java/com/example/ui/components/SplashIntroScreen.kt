@@ -157,6 +157,7 @@ fun SplashIntroScreen(
 }
 
 /** Lightweight GIF player fallback for older Android devices (API 24–27). */
+@android.annotation.SuppressLint("ViewConstructor")
 @Suppress("DEPRECATION")
 private class LegacyGifView(
   context: android.content.Context,

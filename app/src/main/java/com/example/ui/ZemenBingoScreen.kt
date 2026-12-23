@@ -230,8 +230,8 @@ fun ZemenBingoScreen(
         } else {
           val calledSet = remember(uiState.calledBalls) { uiState.calledBalls.toSet() }
           Column(modifier = Modifier.fillMaxSize()) {
-            // Optional active rule / offset chip strip
-            if (uiState.selectedRules.isNotEmpty() || uiState.numberOffset != 0) {
+            // Optional active rule chip strip
+            if (uiState.selectedRules.isNotEmpty()) {
               Row(
                 modifier = Modifier
                   .fillMaxWidth()
@@ -239,38 +239,20 @@ fun ZemenBingoScreen(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
               ) {
-                if (uiState.selectedRules.isNotEmpty()) {
-                  val preview = uiState.selectedRules.take(4).joinToString(", ") { it.code }
-                  val extra = if (uiState.selectedRules.size > 4) " +${uiState.selectedRules.size - 4}" else ""
-                  Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = ZemenGreen.copy(alpha = 0.14f),
-                    modifier = Modifier.clickable { menuOpen = true },
-                  ) {
-                    Text(
-                      text = "Rules: $preview$extra",
-                      color = ZemenGreen,
-                      fontSize = 11.sp,
-                      fontWeight = FontWeight.Bold,
-                      modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                    )
-                  }
-                }
-                if (uiState.numberOffset != 0) {
-                  val sign = if (uiState.numberOffset > 0) "+" else ""
-                  Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f),
-                    modifier = Modifier.clickable { menuOpen = true },
-                  ) {
-                    Text(
-                      text = "Offset: $sign${uiState.numberOffset}",
-                      color = MaterialTheme.colorScheme.secondary,
-                      fontSize = 11.sp,
-                      fontWeight = FontWeight.Bold,
-                      modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                    )
-                  }
+                val preview = uiState.selectedRules.take(4).joinToString(", ") { it.code }
+                val extra = if (uiState.selectedRules.size > 4) " +${uiState.selectedRules.size - 4}" else ""
+                Surface(
+                  shape = RoundedCornerShape(10.dp),
+                  color = ZemenGreen.copy(alpha = 0.14f),
+                  modifier = Modifier.clickable { menuOpen = true },
+                ) {
+                  Text(
+                    text = "Rules: $preview$extra",
+                    color = ZemenGreen,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                  )
                 }
               }
             }
@@ -331,7 +313,6 @@ fun ZemenBingoScreen(
       GameMenuDrawerContent(
         selectedMarkColor = uiState.markColor,
         selectedRules = uiState.selectedRules,
-        numberOffset = uiState.numberOffset,
         onClose = { menuOpen = false },
         onOpenQr = { viewModel.setShowQrModal(true) },
         onClearMarks = viewModel::clearAllMarks,
@@ -339,8 +320,6 @@ fun ZemenBingoScreen(
         onSelectMarkColor = viewModel::setMarkColor,
         onToggleRule = viewModel::toggleRule,
         onClearRules = viewModel::clearSelectedRules,
-        onAdjustOffset = viewModel::adjustOffset,
-        onResetOffset = viewModel::resetOffset,
       )
     }
 

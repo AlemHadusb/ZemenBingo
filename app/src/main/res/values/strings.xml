@@ -38,7 +38,7 @@
     <string name="developer_contact_title">ርክብ (Contact)</string>
     <string name="cd_call_developer">Call 0985 00 5583</string>
     <string name="splash_skip">Skip</string>
-    <string name="loc_checking_title">ቦታ ይረጋገጽ ኣሎ...</string>
+    <string name="loc_checking_title">ቦታ ይረጋገጽ ኣሎ…</string>
     <string name="loc_checking_desc">Checking your GPS location within 4 km radius.</string>
     <string name="loc_permission_title">ፍቓድ ቦታ የድሊ</string>
     <string name="loc_permission_desc">Location permission is required to open Zemen Bingo. Allow location access to verify you are within the 4 km area.</string>
